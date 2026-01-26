@@ -1,0 +1,17 @@
+# Vector store outputs
+vector_store/
+
+# FAISS files
+*.faiss
+*.pkl
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Temporary files
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
