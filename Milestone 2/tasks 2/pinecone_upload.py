@@ -14,6 +14,38 @@ embedding_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2"
 )
 
+def upload_chunks_to_pinecone(chunks):
+    """
+    Takes a list of LangChain Document chunks
+    Uploads them to Pinecone with metadata
+    """
+    vectors = []
+    id_counter = 0
+
+    for chunk in chunks:
+        text = chunk.page_content.strip()
+
+        if len(text) < 50:
+            continue
+
+        embedding = embedding_model.embed_query(text)
+
+        vectors.append({
+            "id": f"chunk-{id_counter}",
+            "values": embedding,
+            "metadata": {
+                "source": chunk.metadata.get("source", "uploaded_doc"),
+                "text": text
+            }
+        })
+
+        id_counter += 1
+
+    BATCH_SIZE = 100
+
+    for i in range(0, len(vectors), BATCH_SIZE):
+        index.upsert(vectors=vectors[i:i + BATCH_SIZE])
+
 CHUNKS_DIR = Path("../../Milestone 1/tasks/output_chunks")
 
 vectors = []

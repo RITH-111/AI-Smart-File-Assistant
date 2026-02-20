@@ -13,7 +13,10 @@ embedding_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2"
 )
 
-def search_query(query, top_k=5):
+def search_similar_chunks(query, top_k=5):
+    """
+    Returns Pinecone search results (documents + scores)
+    """
     query_vector = embedding_model.embed_query(query)
 
     results = index.query(
@@ -22,20 +25,26 @@ def search_query(query, top_k=5):
         include_metadata=True
     )
 
-    print(f"\n🔍 Query: {query}")
-    print("\nTop Relevant Snippets:\n")
+    matches = []
+    for match in results["matches"]:
+        text = match["metadata"].get("text", "")
+        score = match["score"]
+        source = match["metadata"].get("source", "unknown")
 
-    for i, match in enumerate(results["matches"], start=1):
-        print(f"Result {i}")
-        print(f"Score: {match['score']}")
-        print(f"Source: {match['metadata'].get('source')}")
-        print("Snippet:")
-        print(match['metadata'].get('text')[:800])  # show first 800 chars
-        print("-" * 60)
+        matches.append({
+            "text": text,
+            "score": score,
+            "source": source
+        })
+
+    return matches
+
 
 if __name__ == "__main__":
     while True:
         query = input("\nEnter your query (or 'exit'): ")
         if query.lower() == "exit":
             break
-        search_query(query)
+        results = search_similar_chunks(query)
+        for r in results:
+            print(r["score"], r["source"])

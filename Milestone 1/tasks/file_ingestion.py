@@ -28,6 +28,53 @@ splitter = RecursiveCharacterTextSplitter(
     chunk_overlap=200
 )
 
+def load_and_chunk_files(file_paths):
+    """
+    Takes a list of file paths
+    Returns:
+        - raw_texts: dict {filename: full_text}
+        - chunks: list of LangChain Document chunks
+    """
+    all_documents = []
+    raw_texts = {}
+
+    for file_path in file_paths:
+        file_path = Path(file_path)
+        ext = file_path.suffix.lower()
+
+        try:
+            if ext == ".txt":
+                loader = TextLoader(
+                    str(file_path),
+                    encoding="utf-8",
+                    autodetect_encoding=True
+                )
+            elif ext == ".pdf":
+                loader = PyPDFLoader(str(file_path))
+            elif ext == ".docx":
+                loader = UnstructuredWordDocumentLoader(str(file_path))
+            elif ext == ".html":
+                loader = UnstructuredHTMLLoader(str(file_path))
+            else:
+                continue
+
+            documents = loader.load()
+            all_documents.extend(documents)
+
+            raw_texts[file_path.name] = "\n\n".join(
+                doc.page_content for doc in documents
+            )
+
+        except Exception as e:
+            print(f"[ERROR] {file_path.name}: {e}")
+
+    chunks = splitter.split_documents(all_documents)
+    return raw_texts, chunks
+
+
+
+
+
 # --------------------------------------------------
 # FILE INGESTION (FOR LOOP – NO HARDCODED NAMES)
 # --------------------------------------------------
