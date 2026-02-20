@@ -1,4 +1,6 @@
-📄 AI-Based Smart File Assistant
+ AI-Based Smart File Assistant
+
+
 📌 Project Overview
 
 AI-Based Smart File Assistant is a Streamlit-based web application that enables users to upload multiple PDF documents and interact with them using AI-powered semantic search and context-aware question answering.
